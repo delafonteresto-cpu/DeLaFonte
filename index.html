@@ -73,6 +73,24 @@
 @media(min-width:768px){#df-mobile-btn{display:none!important;}#df-mobile-menu{display:none!important;}}
 @media(max-width:767px){#df-mobile-btn{display:flex!important;}.df-nav-links{display:none!important;}}
 </style>
+<style>
+/* ===== Pop-ups de fiestas ===== */
+.df-fiesta{display:none;position:fixed;inset:0;z-index:9800;background:rgba(6,27,14,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:16px;}
+.df-fiesta.df-open{display:flex;animation:dfFiestaIn .5s ease both;}
+@keyframes dfFiestaIn{from{opacity:0}to{opacity:1}}
+.df-fiesta-card{position:relative;display:flex;flex-direction:column;width:min(94vw,520px,calc((94vh - 120px) * .67));background:#faf9f5;box-shadow:0 32px 80px rgba(0,0,0,.45);animation:dfFiestaCard .6s cubic-bezier(.16,1,.3,1) both;}
+@keyframes dfFiestaCard{from{transform:translateY(24px) scale(.97)}to{transform:none}}
+.df-fiesta-card img{display:block;width:100%;height:auto;}
+.df-fiesta-close{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:none;background:rgba(6,27,14,.72);color:#faf9f5;font-size:22px;line-height:1;cursor:pointer;z-index:2;}
+.df-fiesta-close:hover{background:rgba(6,27,14,.92);}
+.df-fiesta-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;flex-wrap:wrap;}
+.df-fiesta-info{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px;}
+.df-fiesta-info strong{font-family:'Playfair Display',serif;font-size:18px;color:#061b0e;font-weight:600;}
+.df-fiesta-info span{font-size:11.5px;line-height:1.4;color:#434843;}
+.df-fiesta-cta{font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:#1b3022;color:#faf9f5;border:none;padding:13px 22px;cursor:pointer;white-space:nowrap;border-radius:999px;transition:background .3s;}
+.df-fiesta-cta:hover{background:#061b0e;}
+@media (prefers-reduced-motion: reduce){.df-fiesta.df-open,.df-fiesta-card{animation:none;}}
+</style>
 </head>
 <body class="bg-background text-on-surface font-body-md selection:bg-primary-fixed selection:text-on-primary-fixed">
 <!-- TopNavBar -->
@@ -430,17 +448,114 @@ function loadVideo(){
       <button onclick="cerrarReserva()" style="background:none;border:none;cursor:pointer;color:#434843;font-size:24px;line-height:1;padding:4px 8px;" aria-label="Cerrar">&times;</button>
     </div>
     <div style="flex:1;overflow:hidden;">
-      <iframe src="reservas-form.html" width="100%" height="580" frameborder="0" style="display:block;border:none;">Cargando…</iframe>
+      <iframe id="reserva-frame" src="reservas-form.html" width="100%" height="580" frameborder="0" style="display:block;border:none;">Cargando…</iframe>
     </div>
   </div>
 </div>
 <script>
-function abrirReserva(){var o=document.getElementById('reserva-overlay');o.style.display='flex';document.body.style.overflow='hidden';}
+function abrirReserva(fecha){
+  var f=document.getElementById('reserva-frame');
+  var url='reservas-form.html'+((typeof fecha==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(fecha))?'?fecha='+fecha:'');
+  if(f&&f.getAttribute('src')!==url){f.setAttribute('src',url);}
+  var o=document.getElementById('reserva-overlay');o.style.display='flex';document.body.style.overflow='hidden';
+}
 function cerrarReserva(){var o=document.getElementById('reserva-overlay');o.style.display='none';document.body.style.overflow='';}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')cerrarReserva();});
 document.getElementById('reserva-overlay').addEventListener('click',function(e){if(e.target===this)cerrarReserva();});
 </script>
 <!-- ====== FIN POPUP ====== -->
+
+<!-- ====== POP-UPS FIESTAS 2026 ====== -->
+<div class="df-fiesta" id="fiesta-nochebuena" role="dialog" aria-modal="true" aria-label="Cena de Nochebuena, 24 de diciembre">
+  <div class="df-fiesta-card">
+    <button class="df-fiesta-close" data-cerrar aria-label="Cerrar">&times;</button>
+    <img src="flyer-nochebuena.jpg" alt="Cena de Nochebuena, 24 de diciembre, en De la Fonte" width="960" height="1434">
+    <div class="df-fiesta-bar">
+      <div class="df-fiesta-info">
+        <strong>$150.000 por persona</strong>
+        <span>Niños hasta 12 años pagan el 50% · Bebés que no ocupan silla no pagan · Reservas con 50%</span>
+      </div>
+      <button class="df-fiesta-cta" data-reservar="2026-12-24">Reservar mesa</button>
+    </div>
+  </div>
+</div>
+
+<div class="df-fiesta" id="fiesta-gala" role="dialog" aria-modal="true" aria-label="Gran Gala Blanca, 31 de diciembre">
+  <div class="df-fiesta-card">
+    <button class="df-fiesta-close" data-cerrar aria-label="Cerrar">&times;</button>
+    <img src="flyer-gala-blanca.jpg" alt="Gran Gala Blanca, 31 de diciembre, en De la Fonte" width="960" height="1356">
+    <div class="df-fiesta-bar">
+      <div class="df-fiesta-info">
+        <strong>$190.000 por persona</strong>
+        <span>Niños hasta 12 años pagan el 50% · Bebés que no ocupan silla no pagan · Reservas con 50%</span>
+      </div>
+      <button class="df-fiesta-cta" data-reservar="2026-12-31">Reservar mesa</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Cada fiesta se muestra hasta el día del evento (inclusive) y una sola vez por visita.
+  var FIESTAS=[
+    {id:'fiesta-nochebuena',hasta:'2026-12-24',key:'df_fiesta_nb'},
+    {id:'fiesta-gala',hasta:'2026-12-31',key:'df_fiesta_gala'}
+  ];
+  function hoy(){
+    try{return new Date().toLocaleDateString('en-CA',{timeZone:'America/Argentina/Buenos_Aires'});}
+    catch(e){return new Date().toISOString().slice(0,10);}
+  }
+  function visto(k){try{return sessionStorage.getItem(k)==='1';}catch(e){return false;}}
+  function marcar(k){try{sessionStorage.setItem(k,'1');}catch(e){}}
+  function siguiente(){
+    var h=hoy();
+    for(var i=0;i<FIESTAS.length;i++){if(h<=FIESTAS[i].hasta&&!visto(FIESTAS[i].key))return FIESTAS[i];}
+    return null;
+  }
+  function abierta(){
+    for(var i=0;i<FIESTAS.length;i++){
+      if(document.getElementById(FIESTAS[i].id).classList.contains('df-open'))return FIESTAS[i];
+    }
+    return null;
+  }
+  function abrir(f){
+    document.getElementById(f.id).classList.add('df-open');
+    document.body.style.overflow='hidden';
+    marcar(f.key);
+  }
+  function cerrar(f,irAlSiguiente){
+    document.getElementById(f.id).classList.remove('df-open');
+    document.body.style.overflow='';
+    if(irAlSiguiente){
+      var n=siguiente();
+      if(n)setTimeout(function(){abrir(n);},350);
+    }
+  }
+  FIESTAS.forEach(function(f){
+    var el=document.getElementById(f.id);
+    el.addEventListener('click',function(e){
+      if(e.target===el)cerrar(f,true);
+    });
+    el.querySelector('[data-cerrar]').addEventListener('click',function(){cerrar(f,true);});
+    el.querySelector('[data-reservar]').addEventListener('click',function(e){
+      var fecha=e.currentTarget.getAttribute('data-reservar');
+      FIESTAS.forEach(function(x){marcar(x.key);}); // si ya reserva, no mostramos el otro pop-up
+      cerrar(f,false);
+      abrirReserva(fecha);
+    });
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){var f=abierta();if(f)cerrar(f,true);}
+  });
+  // Sale 1,2 segundos después de abrir la página (sin esperar a que carguen todas las fotos)
+  setTimeout(function(){
+    if(abierta()||document.getElementById('reserva-overlay').style.display==='flex')return;
+    var n=siguiente();
+    if(n)abrir(n);
+  },1200);
+})();
+</script>
+<!-- ====== FIN POP-UPS FIESTAS ====== -->
 
 <script>
 (function(){
